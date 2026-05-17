@@ -1,0 +1,439 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Maxicare Vaccine Temperature Control</title>
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <section class="access-screen" id="accessScreen" aria-labelledby="accessTitle">
+      <form class="access-card" id="accessForm">
+        <div class="brand access-brand">
+          <img class="brand-logo" src="https://img2.pic.in.th/maxicare-logo.md.png" alt="Maxicare Children Hospital logo" />
+          <h1 id="accessTitle">Temperature Control Access</h1>
+        </div>
+        <label>
+          Access Code
+          <input id="accessCodeInput" type="password" placeholder="Enter staff or admin code" autocomplete="current-password" required />
+        </label>
+        <button class="save-button" type="submit">Enter System</button>
+        <p class="access-help">Staff dashboard records temperature. Admin dashboard reviews and exports records.</p>
+      </form>
+    </section>
+
+    <main class="app-shell">
+      <aside class="sidebar">
+        <div class="brand">
+          <img class="brand-logo" src="https://img2.pic.in.th/maxicare-logo.md.png" alt="Maxicare Children Hospital logo" />
+          <h1>Vaccine Temperature Control</h1>
+        </div>
+
+        <nav class="nav" aria-label="Main views">
+          <button class="nav-button active" type="button" data-view="captureView" data-role="all" aria-pressed="true">
+            <span aria-hidden="true">◉</span>
+            Staff Dashboard
+          </button>
+          <button class="nav-button" type="button" data-view="dashboardView" data-role="admin" aria-pressed="false">
+            <span aria-hidden="true">▦</span>
+            Admin Dashboard
+          </button>
+          <button class="nav-button" type="button" data-view="recordsView" data-role="admin" aria-pressed="false">
+            <span aria-hidden="true">☷</span>
+            Temperature List
+          </button>
+        </nav>
+
+        <section class="summary-panel" aria-label="Current status">
+          <p class="panel-label">Current Status</p>
+          <strong id="statusLabel">No records yet</strong>
+          <span id="statusDetail">Add a temperature reading to begin monitoring.</span>
+        </section>
+      </aside>
+
+      <section class="workspace">
+        <header class="topbar">
+          <div>
+            <p class="eyebrow">Cold chain monitoring</p>
+            <h2 id="viewTitle">Capture Temperature</h2>
+            <span class="role-badge" id="roleBadge">Staff Access</span>
+          </div>
+          <div class="top-actions">
+            <button class="ghost-button" type="button" id="refreshBtn" title="Refresh from Google Sheet">Refresh</button>
+            <button class="ghost-button" type="button" id="exportBtn" title="Export CSV">Export</button>
+            <button class="danger-button" type="button" id="clearBtn" title="Clear all records">Clear</button>
+            <button class="ghost-button" type="button" id="logoutBtn" title="Logout">Logout</button>
+          </div>
+        </header>
+
+        <section class="view active" id="captureView" aria-labelledby="captureTitle">
+          <div class="capture-layout">
+            <section class="camera-panel">
+              <div class="section-heading">
+                <h3 id="captureTitle">Camera Capture</h3>
+                <p>Take a photo of the refrigerator, thermometer, or vaccine storage area.</p>
+              </div>
+              <div class="camera-frame">
+                <video id="cameraFeed" autoplay playsinline muted></video>
+                <canvas id="photoCanvas" hidden></canvas>
+                <img id="photoPreview" alt="Captured temperature evidence" />
+                <div class="camera-empty" id="cameraEmpty">
+                  <strong>Camera preview</strong>
+                  <span>Start the camera, then capture the reading.</span>
+                </div>
+              </div>
+              <div class="button-row">
+                <button class="primary-button" type="button" id="startCameraBtn">Start Camera</button>
+                <button class="secondary-button" type="button" id="capturePhotoBtn" disabled>Take Picture</button>
+              </div>
+            </section>
+
+            <form class="entry-panel" id="temperatureForm">
+              <div class="section-heading">
+                <h3>Record Temperature</h3>
+                <p>Safe vaccine storage target is 2°C to 8°C.</p>
+              </div>
+
+              <label>
+                Temperature (°C)
+                <input id="temperatureInput" name="temperature" type="number" min="-30" max="60" step="0.1" placeholder="4.2" required />
+              </label>
+
+              <div class="field-grid">
+                <label>
+                  Storage Unit
+                  <input id="unitInput" name="unit" type="text" placeholder="Fridge 1" required />
+                </label>
+                <label>
+                  Department
+                  <select id="departmentInput" name="department">
+                    <option>Vaccination Room</option>
+                    <option>Pharmacy</option>
+                    <option>Pediatric Ward</option>
+                    <option>Emergency</option>
+                    <option>Laboratory</option>
+                  </select>
+                </label>
+              </div>
+
+              <label>
+                Nearly Expire
+                <select id="nearlyExpireInput" name="nearlyExpire">
+                  <option>No</option>
+                  <option>Yes</option>
+                </select>
+              </label>
+
+              <label>
+                Notes
+                <textarea id="notesInput" name="notes" rows="4" placeholder="Optional note about the reading, door opening, power event, or corrective action."></textarea>
+              </label>
+
+              <label>
+                Staff Name
+                <input id="staffInput" name="staff" type="text" placeholder="Nurse / Pharmacist" required />
+              </label>
+
+              <button class="save-button" type="submit">Save Temperature Record</button>
+            </form>
+          </div>
+        </section>
+
+        <section class="view" id="dashboardView" aria-labelledby="dashboardTitle">
+          <div class="executive-dashboard">
+            <header class="dashboard-hero">
+              <div>
+                <p class="eyebrow">Vaccination Temperature Control Monitoring & Cold Chain Performance Analytics</p>
+                <h3 id="dashboardTitle">Vaccination Temperature Control Dashboard</h3>
+              </div>
+              <div class="reporting-meta">
+                <span id="reportingPeriod">Reporting Period: All live records</span>
+                <span>Facility / Region: <strong id="facilityRegionLabel">All Facilities</strong></span>
+              </div>
+            </header>
+
+            <section class="filter-panel" aria-label="Dashboard filters">
+              <label>
+                Year
+                <select id="yearFilter">
+                  <option selected>All Years</option>
+                  <option>2026</option>
+                  <option>2025</option>
+                  <option>2024</option>
+                  <option>2023</option>
+                </select>
+              </label>
+              <label>
+                Month
+                <select id="monthFilter">
+                  <option>All Months</option>
+                  <option>January</option>
+                  <option>February</option>
+                  <option>March</option>
+                  <option>April</option>
+                  <option>May</option>
+                  <option>June</option>
+                  <option>July</option>
+                  <option>August</option>
+                  <option>September</option>
+                  <option>October</option>
+                  <option>November</option>
+                  <option>December</option>
+                </select>
+              </label>
+              <label>
+                Region
+                <select id="regionFilter">
+                  <option>All Regions</option>
+                  <option>Phnom Penh</option>
+                  <option>Siem Reap</option>
+                  <option>Regional Clinics</option>
+                </select>
+              </label>
+              <label>
+                Facility
+                <select id="facilityFilter">
+                  <option>All Facilities</option>
+                  <option>Maxicare Phnom Penh</option>
+                  <option>Maxicare Siem Reap</option>
+                  <option>Vaccination Center</option>
+                  <option>Pharmacy</option>
+                </select>
+              </label>
+              <label>
+                Vaccine Type
+                <select id="vaccineFilter">
+                  <option>All Vaccines</option>
+                  <option>Routine Immunization</option>
+                  <option>Influenza</option>
+                  <option>Travel Vaccine</option>
+                  <option>Emergency Stock</option>
+                </select>
+              </label>
+              <label>
+                Storage Unit Type
+                <select id="storageTypeFilter">
+                  <option>All Storage Types</option>
+                  <option>Refrigerators</option>
+                  <option>Freezers</option>
+                  <option>Transport coolers</option>
+                  <option>Backup storage</option>
+                </select>
+              </label>
+            </section>
+
+            <section class="admin-tools">
+              <div class="section-heading">
+                <h3>Admin List Management</h3>
+                <p>Add, edit, or remove dashboard filters and staff departments.</p>
+              </div>
+              <form class="filter-option-form" id="filterOptionForm">
+                <label>
+                  List Type
+                  <select id="filterOptionType">
+                    <option value="years">Year</option>
+                    <option value="months">Month</option>
+                    <option value="regions">Region</option>
+                    <option value="facilities">Facility</option>
+                    <option value="vaccines">Vaccine Type</option>
+                    <option value="storageTypes">Storage Unit Type</option>
+                  </select>
+                </label>
+                <label>
+                  Add Option
+                  <input id="newFilterOptionInput" type="text" placeholder="Example: Phnom Penh" />
+                </label>
+                <button class="secondary-button" type="submit">Add Option</button>
+              </form>
+              <div class="department-list" id="filterOptionList" aria-label="Dashboard filter option list"></div>
+
+              <form class="department-form" id="departmentForm">
+                <label>
+                  Add Department
+                  <input id="newDepartmentInput" type="text" placeholder="Example: ICU Vaccine Storage" />
+                </label>
+                <button class="secondary-button" type="submit">Add Department</button>
+              </form>
+              <div class="department-list" id="departmentList" aria-label="Department list"></div>
+            </section>
+
+            <article class="dashboard-page">
+              <div class="page-heading">
+                <div>
+                  <p class="eyebrow">Page 1</p>
+                  <h3>Cold Chain Executive Overview</h3>
+                </div>
+                <span>Executive Overview</span>
+              </div>
+
+              <div class="kpi-grid" id="kpiGrid"></div>
+
+              <div class="analytics-grid">
+                <section class="insight-card">
+                  <div class="section-heading">
+                    <h3>Temperature Compliance Analytics</h3>
+                    <p>Compliant, warning, and critical control levels.</p>
+                  </div>
+                  <div class="donut-wrap">
+                    <div class="donut-chart" id="complianceDonut"></div>
+                    <div class="legend-list" id="complianceLegend"></div>
+                  </div>
+                </section>
+
+                <section class="insight-card">
+                  <div class="section-heading">
+                    <h3>Temperature Range Distribution</h3>
+                    <p>Risk profile by below, optimal, and above range readings.</p>
+                  </div>
+                  <div class="range-distribution" id="rangeDistribution"></div>
+                </section>
+              </div>
+              <footer class="page-footer">Page 1</footer>
+            </article>
+
+            <article class="dashboard-page">
+              <div class="page-heading">
+                <div>
+                  <p class="eyebrow">Live Charts</p>
+                  <h3>Operational Record Graphics</h3>
+                </div>
+                <span>Bar & Pie Analytics</span>
+              </div>
+
+              <div class="analytics-grid">
+                <section class="insight-card">
+                  <div class="section-heading">
+                    <h3>Temperature Daily Bar Chart</h3>
+                    <p>Average temperature by submitted date.</p>
+                  </div>
+                  <div class="vertical-bars" id="dailyTemperatureBars"></div>
+                </section>
+
+                <section class="insight-card">
+                  <div class="section-heading">
+                    <h3>Storage Compare Bar Chart</h3>
+                    <p>Record volume by storage unit.</p>
+                  </div>
+                  <div class="compact-bars" id="storageCompareBars"></div>
+                </section>
+              </div>
+
+              <div class="analytics-grid">
+                <section class="insight-card">
+                  <div class="section-heading">
+                    <h3>Department Bar Chart</h3>
+                    <p>Submissions grouped by department.</p>
+                  </div>
+                  <div class="compact-bars" id="departmentBars"></div>
+                </section>
+
+                <section class="insight-card">
+                  <div class="section-heading">
+                    <h3>Nearly Expire Analytics</h3>
+                    <p>Yes/No distribution for vaccine stock risk.</p>
+                  </div>
+                  <div class="chart-split">
+                    <div class="compact-bars" id="nearlyExpireBars"></div>
+                    <div class="mini-pie" id="nearlyExpirePie"></div>
+                  </div>
+                </section>
+              </div>
+
+              <div class="analytics-grid">
+                <section class="insight-card">
+                  <div class="section-heading">
+                    <h3>Notes Pie Chart</h3>
+                    <p>Incident notes grouped by cause keyword.</p>
+                  </div>
+                  <div class="chart-split">
+                    <div class="mini-pie" id="notesPie"></div>
+                    <div class="legend-list" id="notesLegend"></div>
+                  </div>
+                </section>
+
+                <section class="insight-card">
+                  <div class="section-heading">
+                    <h3>Staff Name Analytics</h3>
+                    <p>Submission volume by staff member.</p>
+                  </div>
+                  <div class="chart-split">
+                    <div class="compact-bars" id="staffBars"></div>
+                    <div class="mini-pie" id="staffPie"></div>
+                  </div>
+                </section>
+              </div>
+              <footer class="page-footer">Live Charts</footer>
+            </article>
+
+            <article class="dashboard-page">
+              <div class="page-heading">
+                <div>
+                  <p class="eyebrow">Page 2</p>
+                  <h3>Trend & Monitoring Analysis</h3>
+                </div>
+                <span>Trend Analytics</span>
+              </div>
+
+              <section class="insight-card">
+                <div class="section-heading">
+                  <h3>Yearly Comparison Analysis</h3>
+                  <p>Compliance, excursions, wastage, and average temperature trend.</p>
+                </div>
+                <div class="line-chart" id="yearlyTrend"></div>
+                <div class="executive-table" id="yoyTable"></div>
+              </section>
+
+              <section class="insight-card">
+                <div class="section-heading">
+                  <h3>Monthly Temperature Trend</h3>
+                  <p>Live monthly timeline refreshed from staff submissions and Google Sheet records.</p>
+                </div>
+                <div class="line-chart monthly" id="monthlyTrend"></div>
+              </section>
+
+              <section class="insight-card">
+                <div class="section-heading">
+                  <h3>Monthly Detail Table</h3>
+                  <p>Operational detail, corrective action status, and conditional risk formatting.</p>
+                </div>
+                <div class="executive-table monthly-table" id="monthlyTable"></div>
+              </section>
+              <footer class="page-footer">Page 2</footer>
+            </article>
+          </div>
+        </section>
+
+        <section class="view" id="recordsView" aria-labelledby="recordsTitle">
+          <div class="section-heading list-heading">
+            <div>
+              <h3 id="recordsTitle">Temperature List</h3>
+              <p>All readings saved on this device.</p>
+            </div>
+            <input id="searchInput" type="search" placeholder="Search unit, staff, department..." />
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Date & Time</th>
+                  <th>Temp</th>
+                  <th>Status</th>
+                  <th>Unit</th>
+                  <th>Department</th>
+                  <th>Staff</th>
+                  <th>Nearly Expire</th>
+                  <th>Photo</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody id="recordsTable"></tbody>
+            </table>
+          </div>
+        </section>
+      </section>
+    </main>
+
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+    <script src="app.js"></script>
+  </body>
+</html>
